@@ -1,0 +1,125 @@
+.root {
+  display: block;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.shape {
+  transition:
+    transform 520ms var(--ease-out),
+    opacity 300ms ease;
+}
+
+.box {
+  fill: var(--card);
+  stroke: var(--line);
+  stroke-width: 2;
+  transition:
+    fill 260ms ease,
+    stroke 260ms ease,
+    r 260ms var(--ease-out),
+    width 520ms var(--ease-out);
+}
+
+.box[data-tone="now"] {
+  fill: var(--orange);
+}
+
+.box[data-tone="window"] {
+  fill: var(--yellow);
+}
+
+.box[data-tone="done"] {
+  fill: var(--mint);
+}
+
+.box[data-tone="note"] {
+  fill: var(--tint-lilac);
+}
+
+.box[data-tone="past"] {
+  fill: var(--past-bg);
+  stroke: var(--past-line);
+  stroke-dasharray: 4 3;
+}
+
+.text,
+.label,
+.weight {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+}
+
+.text[data-tone="now"],
+.text[data-tone="window"],
+.text[data-tone="done"] {
+  fill: var(--on-accent);
+}
+
+.text[data-tone="past"] {
+  fill: var(--faint);
+}
+
+.text[data-tone="ink"] {
+  fill: var(--inverse-fg);
+}
+
+.label {
+  font-size: 13px;
+}
+
+.weight {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.tag {
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  fill: var(--orange);
+}
+
+.tag[data-tone="ink"] {
+  fill: var(--inverse-bg);
+}
+
+.edge,
+.axis {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease;
+}
+
+.edge[data-on="true"] {
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.window {
+  fill: var(--yellow);
+  stroke: var(--line);
+  stroke-width: 2;
+  transition:
+    transform 520ms var(--ease-out),
+    width 520ms var(--ease-out);
+}
+
+.tray {
+  fill: var(--card-2);
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}

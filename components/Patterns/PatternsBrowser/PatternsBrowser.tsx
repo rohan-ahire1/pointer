@@ -6,6 +6,7 @@ import type { PatternGroupSummary } from "@/content";
 import { useProgress } from "@/lib/progress";
 import { isPatternStarted, solvedCountForPattern } from "@/lib/pattern-progress";
 import { PatternCard } from "@/components/PatternCard/PatternCard";
+import { SceneToggle, SceneWalker } from "@/components/PatternScene/SceneWalker";
 import styles from "./PatternsBrowser.module.css";
 
 type StatusFilter = "all" | "live" | "started";
@@ -54,7 +55,7 @@ export function PatternsBrowser({ groups, extrasCount }: PatternsBrowserProps) {
   const shownCount = sections.reduce((sum, section) => sum + section.patterns.length, 0);
 
   return (
-    <div className={styles.wrap}>
+    <SceneWalker className={styles.wrap}>
       <div className={styles.filterBar}>
         <span id="pattern-filter-label" className={styles.filterLabel}>
           Show
@@ -75,6 +76,7 @@ export function PatternsBrowser({ groups, extrasCount }: PatternsBrowserProps) {
         <span aria-live="polite" className={styles.countLabel}>
           {shownCount} {shownCount === 1 ? "pattern" : "patterns"}
         </span>
+        <SceneToggle />
       </div>
 
       {sections.map(
@@ -111,6 +113,6 @@ export function PatternsBrowser({ groups, extrasCount }: PatternsBrowserProps) {
           <span className={styles.extrasLink}>Open →</span>
         </Link>
       )}
-    </div>
+    </SceneWalker>
   );
 }

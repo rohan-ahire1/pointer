@@ -1,5 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { LivePattern } from "@/content";
+import { PatternScene } from "@/components/PatternScene/PatternScene";
+import { SceneToggle } from "@/components/PatternScene/SceneWalker";
+import { chipColorForNumber } from "@/lib/pattern-style";
 import styles from "./LessonHero.module.css";
 
 type LessonHeroProps = {
@@ -16,8 +20,7 @@ function splitTitle(name: string): { lead: string; last: string } {
 
 /**
  * The hero (design/mocks/C2-Pattern.dc.html #idea): breadcrumb, the page's
- * one <h1>, analogy, meta row and the "Reach for it when…" callout. Pure
- * markup — no client state — since none of it depends on progress.
+ * one <h1>, analogy, meta row, the pattern's mini animation and the "Reach for it when…" callout.
  */
 export function LessonHero({ pattern, groupLabel }: LessonHeroProps) {
   const { lead, last } = splitTitle(pattern.name);
@@ -48,18 +51,30 @@ export function LessonHero({ pattern, groupLabel }: LessonHeroProps) {
         </div>
       </div>
 
-      <aside aria-label="When to use it" className={styles.calloutWrap}>
-        <div className={`tilt ${styles.callout}`}>
-          <h2 className={styles.calloutTitle}>Reach for it when…</h2>
-          <ul className={styles.calloutList}>
-            {pattern.whenToUse.map((item) => (
-              <li key={item}>
-                <span aria-hidden="true">✓</span> {item}
-              </li>
-            ))}
-          </ul>
+      <div className={styles.side}>
+        <div
+          data-scene-host
+          className={styles.scene}
+          style={{ "--chip": chipColorForNumber(pattern.number) } as CSSProperties}
+        >
+          <PatternScene slug={pattern.slug} />
+          <span className={styles.sceneToggle}>
+            <SceneToggle compact />
+          </span>
         </div>
-      </aside>
+        <aside aria-label="When to use it" className={styles.calloutWrap}>
+          <div className={`tilt ${styles.callout}`}>
+            <h2 className={styles.calloutTitle}>Reach for it when…</h2>
+            <ul className={styles.calloutList}>
+              {pattern.whenToUse.map((item) => (
+                <li key={item}>
+                  <span aria-hidden="true">✓</span> {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
     </header>
   );
 }

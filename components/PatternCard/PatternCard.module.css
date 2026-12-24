@@ -1,20 +1,14 @@
 .card {
   box-sizing: border-box;
-  min-height: 176px;
-  padding: 20px;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  overflow: hidden;
   text-decoration: none;
   border: var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-md);
   color: var(--ink);
-}
-
-.cardFull {
-  min-height: 228px;
-  border-radius: 22px;
 }
 
 .cardSoon {
@@ -26,44 +20,55 @@
   background: var(--card);
 }
 
+/* The picture: a wash of the pattern's own colour behind its algorithm. */
+.scene {
+  display: block;
+  padding: 10px;
+  background: color-mix(in srgb, var(--chip) 38%, var(--card));
+  border-bottom: var(--border);
+}
+
+.body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 20px;
+}
+
 .head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
 }
 
 .number {
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
-  padding: 4px 9px;
-  color: var(--on-accent);
-  border: var(--border);
-  border-radius: 9px;
+  color: var(--pen);
 }
 
 .tagSoon {
+  align-self: flex-start;
   font-size: 13px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--card);
   border: 1.5px solid var(--line);
-}
-
-.tagSoon {
   color: var(--muted);
 }
 
 .name {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.12;
+  font-size: 15px;
+  line-height: 1.15;
 }
 
 .idea {
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.4;
   flex-grow: 1;
 }
 
@@ -101,26 +106,36 @@
   background: var(--mint);
 }
 
-/* Motion: the card lifts off the page on hover and its number chip tips,
-   like picking up a block. Pressing flattens it into its shadow. */
+@media (min-width: 640px) {
+  .scene {
+    padding: 14px 20px;
+  }
+
+  .body {
+    padding: 16px 18px 24px;
+  }
+
+  .name {
+    font-size: 19px;
+  }
+
+  .idea {
+    font-size: 16px;
+  }
+}
+
+/* Motion: the card lifts off the page on hover, like picking up a block.
+   Pressing flattens it into its shadow. */
 .card {
   transition:
     transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.number {
-  transition: transform var(--dur-base) var(--ease-out);
-}
-
 @media (hover: hover) {
   .card:hover {
     transform: translate(-3px, -3px);
     box-shadow: var(--shadow-xl);
-  }
-
-  .card:hover .number {
-    transform: rotate(-6deg);
   }
 }
 
@@ -139,11 +154,5 @@
 @keyframes fill {
   from {
     transform: scaleX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card:hover .number {
-    transform: none;
   }
 }
