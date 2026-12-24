@@ -57,29 +57,28 @@
   gap: 10px;
 }
 
-/* The one sheet of paper everything sits on. */
-.sheet {
+.sheets {
   --gutter: 16px;
-  --sticky-top: 84px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.index,
+.row {
+  min-width: 0;
+  overflow: hidden;
   background: var(--card);
   border: var(--border);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-lg);
-  /* Rounds the corners without making a scroll box, so the bands can still stick. */
-  overflow: clip;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-md);
 }
 
 @media (min-width: 768px) {
-  .sheet {
-    --gutter: 22px;
-    --sticky-top: 96px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .sheet {
-    --sticky-top: 98px;
+  .sheets {
+    --gutter: 24px;
+    gap: 72px;
   }
 }
 
@@ -131,9 +130,9 @@
 
 .indexLabel {
   margin: 0 0 6px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--ink);
 }
 
 .indexList {
@@ -216,60 +215,61 @@
   }
 }
 
-/* Group bands stay pinned under the site header while their rows scroll past. */
-
-.band {
-  position: sticky;
-  top: var(--sticky-top);
-  z-index: 2;
+.group {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 4px var(--gutter);
-  border-block: var(--border);
-  color: var(--on-accent);
+  flex-direction: column;
+  gap: 24px;
 }
 
-.bandHeading {
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  border-bottom: 2px dashed var(--line);
+}
+
+.groupHeading {
   margin: 0;
-  font-size: 17px;
+  font-size: clamp(24px, 3vw, 34px);
   line-height: 1.2;
 }
 
-.bandRange {
-  flex-shrink: 0;
+.groupRange {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 15px;
+  color: var(--muted);
 }
 
-.bandLink {
-  flex-shrink: 0;
+.groupLink {
   margin-left: auto;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   font-size: 15px;
   font-weight: 700;
-  color: var(--on-accent);
   text-underline-offset: 3px;
 }
 
-/* --focus can't be seen on the accent fills in dark mode; --on-accent always can. */
-.bandLink:focus-visible {
-  outline-color: var(--on-accent);
-}
-
-/* Pattern rows */
+/* One card per pattern */
 
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  scroll-margin-top: 44px;
+  scroll-margin-top: 24px;
+  transition: box-shadow var(--dur-base) var(--ease-out);
 }
 
-.row + .row {
-  border-top: var(--border);
+/* Landing here from the index: the card's shadow lights up. */
+.row:target {
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.scene {
+  align-self: stretch;
+  max-width: 300px;
+  width: 100%;
+  margin-inline: auto;
 }
 
 .identity {
@@ -278,8 +278,10 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding: 18px var(--gutter) 0;
-  transition: background-color var(--dur-base) var(--ease-out);
+  padding: 18px var(--gutter);
+  /* The same wash its card has on the home page. */
+  background: color-mix(in srgb, var(--chip) var(--wash), var(--card));
+  border-bottom: var(--border);
 }
 
 .nameLine {
@@ -290,7 +292,7 @@
 
 .name {
   margin: 0;
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.2;
 }
 
@@ -307,21 +309,11 @@
   background-size: 100% 8px;
 }
 
-/* Landing here from the index: a tint, and the marker sweeps under the name. */
-.row:target .identity,
-.row:target .notes {
-  background: var(--tint-yellow);
-}
-
-.row:target .name a {
-  background-size: 100% 8px;
-}
-
 .idea {
   margin: 0;
   font-size: 16px;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--ink);
 }
 
 .big {
@@ -337,12 +329,13 @@
   display: flex;
   gap: 6px;
   padding: 3px 8px;
-  background: var(--tint-cream);
+  background: var(--card);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius-chip);
 }
 
 .fact dt {
-  color: var(--muted);
+  color: var(--ink);
 }
 
 .fact dd {
@@ -355,94 +348,90 @@
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: 16px;
-  padding: 16px var(--gutter) 20px;
-  transition: background-color var(--dur-base) var(--ease-out);
+  gap: 22px;
+  padding: 20px var(--gutter) 24px;
 }
 
 .label {
-  margin: 0 0 6px;
-  font-size: 15px;
+  margin: 0 0 10px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
 }
 
 .item {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   gap: 8px;
 }
 
-.item svg {
-  margin-top: 4px;
-  color: var(--ink);
+.mark {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mint);
+  color: var(--on-accent);
+  border-radius: 6px;
 }
 
-.pitfall svg {
-  color: var(--pen);
+.pitfall .mark {
+  background: var(--peach);
 }
 
+/* The cell is the code block: no box inside a box. */
 .codeCell {
   min-width: 0;
-  padding: 6px var(--gutter) 18px;
-  background: var(--tint-cream);
+  padding: 10px var(--gutter) 24px;
+  background: var(--card-2);
   border-top: var(--border);
 }
 
 .codeCell pre {
+  padding: 0;
   font-size: 14px;
+  background: none;
+  border: 0;
+  border-radius: 4px;
 }
 
 @media (min-width: 768px) {
   .row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }
 
   .identity {
-    grid-area: 1 / 1;
-  }
-
-  .notes {
-    grid-area: 2 / 1;
+    border-right: var(--border);
+    border-bottom: 0;
   }
 
   .codeCell {
-    grid-area: 1 / 2 / 3 / 3;
-    border-top: 0;
-    border-left: var(--border);
+    grid-column: 1 / -1;
   }
 }
 
 @media (min-width: 1200px) {
   .row {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
-    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.5fr);
   }
 
-  .identity,
-  .notes,
   .codeCell {
-    grid-area: auto;
-  }
-
-  .identity {
-    padding-bottom: 20px;
-  }
-
-  .notes {
-    padding-top: 18px;
+    grid-column: auto;
+    border-top: 0;
+    border-left: var(--border);
   }
 
   .nameLine {
@@ -453,12 +442,7 @@
 
 @media (min-width: 1500px) {
   .row {
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.7fr) minmax(0, 1.3fr);
-  }
-
-  .notes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.15fr) minmax(0, 1.5fr);
   }
 }
 
@@ -493,7 +477,13 @@
     gap: 2px;
   }
 
-  .sheet {
+  .sheets,
+  .group {
+    gap: 6px;
+  }
+
+  .index,
+  .row {
     border-width: 1px;
     border-radius: 0;
     overflow: visible;
@@ -512,12 +502,12 @@
   }
 
   .indexHeading,
-  .bandHeading {
+  .groupHeading {
     font-size: 10pt;
   }
 
   .indexHint,
-  .bandRange {
+  .groupRange {
     font-size: 8pt;
   }
 
@@ -560,11 +550,8 @@
     line-height: 1.2;
   }
 
-  .band {
-    position: static;
-    min-height: 0;
-    padding: 2px 7px;
-    border-width: 1px 0;
+  .groupHead {
+    border-width: 1px;
     break-after: avoid;
   }
 
@@ -572,10 +559,6 @@
     grid-template-columns: 22% 38% 40%;
     grid-template-rows: auto;
     break-inside: avoid;
-  }
-
-  .row + .row {
-    border-top-width: 1px;
   }
 
   .identity,
@@ -587,6 +570,7 @@
 
   .identity {
     gap: 2px;
+    border: 0;
   }
 
   .nameLine {
@@ -615,6 +599,7 @@
 
   .fact {
     padding: 0;
+    border: 0;
     border-radius: 0;
   }
 
@@ -638,10 +623,15 @@
     gap: 3px;
   }
 
-  .item svg {
+  .mark {
     width: 8px;
     height: 8px;
     margin-top: 1px;
+  }
+
+  .item svg {
+    width: 8px;
+    height: 8px;
   }
 
   .codeCell {
@@ -650,9 +640,6 @@
   }
 
   .codeCell pre {
-    padding: 3px 4px;
-    border-width: 1px;
-    border-radius: 3px;
     font-size: 7pt;
     line-height: 1.3;
   }

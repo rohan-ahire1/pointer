@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import { CODE_LANG_LABELS, useCodeLang } from "@/lib/code-lang";
 import { tokenize } from "@/lib/highlight";
 import type { PatternGuide } from "@/content/guides";
@@ -13,10 +14,27 @@ type PatternCodeProps = {
   heading?: string;
   /** What the code is, for the copy button and the code block's label. */
   kind?: "template" | "solution";
+  /** Wrap long lines under their own indent instead of scrolling sideways. */
+  wrap?: boolean;
 };
 
+/** Splits highlighted code into lines, each with the depth it's indented by. */
+function toLines(tokens: ReturnType<typeof tokenize>) {
+  const lines: ReturnType<typeof tokenize>[] = [[]];
+  for (const token of tokens) {
+    token.text.split("\n").forEach((text, index) => {
+      if (index > 0) lines.push([]);
+      if (text) lines[lines.length - 1].push({ ...token, text });
+    });
+  }
+  return lines.map((parts) => ({
+    parts,
+    indent: parts.map((part) => part.text).join("").search(/\S|$/),
+  }));
+}
+
 /** A pattern's code skeleton in the reader's language, with a copy button. */
-export function PatternCode({ template, patternName, heading, kind = "template" }: PatternCodeProps) {
+export function PatternCode({ template, patternName, heading, kind = "template", wrap = false }: PatternCodeProps) {
   const lang = useCodeLang();
   const [copyStatus, setCopyStatus] = useState("");
   const code = template[lang];
@@ -29,6 +47,18 @@ export function PatternCode({ template, patternName, heading, kind = "template" 
       setCopyStatus("Copy blocked. Select the code instead.");
     }
   }
+
+  const paint = (tokens: ReturnType<typeof tokenize>) =>
+    tokens.map((token, index) =>
+      token.kind ? (
+        <span key={index} className={styles[token.kind]}>
+          {token.text}
+        </span>
+      ) : (
+        token.text
+      ),
+    );
+  const tokens = tokenize(code, lang);
 
   const controls = (
     <div className={styles.footer} data-no-print>
@@ -54,18 +84,20 @@ export function PatternCode({ template, patternName, heading, kind = "template" 
           {controls}
         </div>
       )}
-      {/* Long lines scroll, so the block has to be reachable by keyboard. */}
-      <pre tabIndex={0} aria-label={`${patternName} ${kind} in ${CODE_LANG_LABELS[lang]}`} className={styles.code}>
+      {/* Long lines scroll unless wrapped, so the block has to be reachable by keyboard. */}
+      <pre
+        tabIndex={wrap ? undefined : 0}
+        aria-label={`${patternName} ${kind} in ${CODE_LANG_LABELS[lang]}`}
+        className={`${styles.code}${wrap ? ` ${styles.wrap}` : ""}`}
+      >
         <code>
-          {tokenize(code, lang).map((token, index) =>
-            token.kind ? (
-              <span key={index} className={styles[token.kind]}>
-                {token.text}
-              </span>
-            ) : (
-              token.text
-            ),
-          )}
+          {wrap
+            ? toLines(tokens).map(({ parts, indent }, index) => (
+                <span key={index} className={styles.line} style={{ "--indent": `${indent + 2}ch` } as CSSProperties}>
+                  {parts.length ? paint(parts) : "\n"}
+                </span>
+              ))
+            : paint(tokens)}
         </code>
       </pre>
       {!heading && controls}

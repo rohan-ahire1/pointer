@@ -23,6 +23,19 @@
   font: inherit;
 }
 
+.wrap {
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A wrapped line carries on two characters past where it started. */
+.line {
+  display: block;
+  padding-left: var(--indent);
+  text-indent: calc(-1 * var(--indent));
+}
+
 .comment {
   color: var(--muted);
 }
@@ -62,7 +75,11 @@
 }
 
 .header .copy {
-  margin: 0 -8px 0 0;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--card);
+  border: var(--border);
+  color: var(--ink);
 }
 
 .footer {

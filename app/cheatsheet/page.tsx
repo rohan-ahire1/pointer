@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PATTERN_COUNT, getPatternGroups } from "@/content";
@@ -7,6 +8,8 @@ import { chipColorForNumber, groupNumberRange } from "@/lib/pattern-style";
 import { CodeLangToggle } from "@/components/CodeLangToggle/CodeLangToggle";
 import { CheckIcon, CrossIcon } from "@/components/icons/Icons";
 import { PatternCode } from "@/components/PatternCode/PatternCode";
+import { PatternScene } from "@/components/PatternScene/PatternScene";
+import { SceneToggle } from "@/components/PatternScene/SceneWalker";
 import { PrintButton } from "@/components/Cheatsheet/PrintButton/PrintButton";
 import styles from "./page.module.css";
 
@@ -15,9 +18,6 @@ export const metadata: Metadata = {
   description: `All ${PATTERN_COUNT} coding interview patterns on one page: when to use each, the code skeleton, the Big-O and the usual mistakes.`,
   alternates: { canonical: "/cheatsheet" },
 };
-
-/** One band colour per group, in the order the groups are listed. */
-const BAND_COLORS = ["var(--yellow)", "var(--lilac)", "var(--mint)"];
 
 /** Every pattern on one printable page, for the night before an interview. */
 export default function CheatsheetPage() {
@@ -41,11 +41,12 @@ export default function CheatsheetPage() {
         </div>
         <div className={styles.tools} data-no-print>
           <CodeLangToggle />
+          <SceneToggle compact />
           <PrintButton />
         </div>
       </div>
 
-      <div className={styles.sheet}>
+      <div className={styles.sheets}>
         <nav id="spot" aria-labelledby="spot-heading" className={styles.index}>
           <div className={styles.indexBand}>
             <h2 id="spot-heading" className={`soft ${styles.indexHeading}`}>
@@ -77,20 +78,29 @@ export default function CheatsheetPage() {
           </div>
         </nav>
 
-        {groups.map((group, index) => (
-          <section key={group.key} aria-labelledby={`group-${group.key}`}>
-            <div className={styles.band} style={{ background: BAND_COLORS[index % BAND_COLORS.length] }}>
-              <h2 id={`group-${group.key}`} className={`soft ${styles.bandHeading}`}>
+        {groups.map((group) => (
+          <section key={group.key} aria-labelledby={`group-${group.key}`} className={styles.group}>
+            <div className={styles.groupHead}>
+              <h2 id={`group-${group.key}`} className={`soft ${styles.groupHeading}`}>
                 {group.label}
               </h2>
-              <span className={styles.bandRange}>{groupNumberRange(group.patterns)}</span>
-              <a href="#spot" className={styles.bandLink} data-no-print>
+              <span className={styles.groupRange}>{groupNumberRange(group.patterns)}</span>
+              <a href="#spot" className={styles.groupLink} data-no-print>
                 All patterns
               </a>
             </div>
             {group.entries.map(({ pattern, guide }) => (
-              <article key={pattern.slug} id={pattern.slug} className={styles.row}>
+              <article
+                key={pattern.slug}
+                id={pattern.slug}
+                className={styles.row}
+                data-scene-host
+                style={{ "--chip": chipColorForNumber(pattern.number) } as CSSProperties}
+              >
                 <div className={styles.identity}>
+                  <div className={styles.scene} data-no-print>
+                    <PatternScene slug={pattern.slug} />
+                  </div>
                   <div className={styles.nameLine}>
                     <span className={styles.number} style={{ background: chipColorForNumber(pattern.number) }}>
                       {padPatternNumber(pattern.number)}
@@ -117,18 +127,22 @@ export default function CheatsheetPage() {
                     <ul className={styles.list}>
                       {pattern.whenToUse.map((item) => (
                         <li key={item} className={styles.item}>
-                          <CheckIcon />
+                          <span aria-hidden="true" className={styles.mark}>
+                            <CheckIcon />
+                          </span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h4 className={styles.label}>Easy ways to go wrong</h4>
+                    <h4 className={`${styles.label} ${styles.labelWrong}`}>Easy ways to go wrong</h4>
                     <ul className={styles.list}>
                       {guide.pitfalls.map((item) => (
                         <li key={item} className={`${styles.item} ${styles.pitfall}`}>
-                          <CrossIcon />
+                          <span aria-hidden="true" className={styles.mark}>
+                            <CrossIcon />
+                          </span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -136,7 +150,7 @@ export default function CheatsheetPage() {
                   </div>
                 </div>
                 <div className={styles.codeCell}>
-                  <PatternCode template={guide.template} patternName={pattern.name} heading="Start from this" />
+                  <PatternCode template={guide.template} patternName={pattern.name} heading="Start from this" wrap />
                 </div>
               </article>
             ))}
