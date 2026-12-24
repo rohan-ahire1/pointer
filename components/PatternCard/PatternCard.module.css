@@ -24,7 +24,7 @@
 .scene {
   display: block;
   padding: 10px;
-  background: color-mix(in srgb, var(--chip) 38%, var(--card));
+  background: color-mix(in srgb, var(--chip) var(--wash), var(--card));
   border-bottom: var(--border);
 }
 

@@ -79,7 +79,7 @@
 .scene {
   position: relative;
   padding: 26px 28px 34px;
-  background: color-mix(in srgb, var(--chip) 38%, var(--card));
+  background: color-mix(in srgb, var(--chip) var(--wash), var(--card));
   border: var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
