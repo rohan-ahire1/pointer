@@ -12,7 +12,7 @@ import styles from "./page.module.css";
 
 const CODE_LINES = ["while seen.has(s[r])", "  seen.delete(s[l])", "  l++", "seen.add(s[r])"];
 const PRACTICE_ROWS = [
-  { title: "Best Time to Buy and Sell Stock", done: true },
+  { title: "Buy and Sell Stock", done: true },
   { title: "Longest Substring", done: true },
   { title: "Minimum Window Substring", done: false },
 ];

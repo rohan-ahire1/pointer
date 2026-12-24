@@ -44,7 +44,8 @@
 
 .title {
   margin: 0;
-  font-size: 40px;
+  /* The boxed second line never wraps, so the size follows the space it has. */
+  font-size: min(40px, 10.5vw);
   line-height: 1;
   letter-spacing: -0.025em;
 }
@@ -57,7 +58,7 @@
 
 @media (min-width: 1024px) {
   .title {
-    font-size: 72px;
+    font-size: clamp(50px, calc(6.5vw - 15px), 72px);
   }
 }
 
