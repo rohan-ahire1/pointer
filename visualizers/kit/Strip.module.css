@@ -15,6 +15,11 @@
   min-width: 0;
 }
 
+/* Wrapped rows line up on the left, so a short last row continues the grid. */
+.rows:not([data-strip-rows="1"]) .strip {
+  flex: 1 1 auto;
+}
+
 .slot {
   position: relative;
   flex-shrink: 0;

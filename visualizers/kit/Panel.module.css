@@ -1,9 +1,8 @@
 .panel {
   min-width: 0;
-  padding: 12px 14px 14px;
-  border: 2px solid var(--line);
+  padding: 14px 16px 16px;
   border-radius: 18px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -19,7 +18,7 @@
 
 .title {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   text-transform: lowercase;
@@ -27,7 +26,7 @@
 
 .panel[data-tone="lilac"] .headBand,
 .panel[data-tone="mint"] .headBand {
-  margin: -12px -14px 0;
+  margin: -14px -16px 0;
   padding: 8px 14px;
   border-bottom: 2px solid var(--line);
   border-radius: 16px 16px 0 0;

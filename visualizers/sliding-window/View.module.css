@@ -13,19 +13,21 @@
 
 .row {
   --sw-gap: clamp(4px, 1.6cqi, 8px);
-  --sw-cell: clamp(20px, calc((100cqi - (var(--n) - 1) * var(--sw-gap)) / var(--n)), 56px);
+  --sw-cell: clamp(20px, calc((100cqi - (var(--n) - 1) * var(--sw-gap)) / var(--n)), var(--cell-max, 56px));
+  --sw-h: max(64px, calc(var(--sw-cell) * 8 / 7));
   position: relative;
+  width: fit-content;
+  margin: 0 auto;
   display: flex;
   gap: var(--sw-gap);
   padding-top: 10px;
   padding-bottom: 4px;
-  min-height: 122px;
 }
 
 .capsule {
   position: absolute;
   top: 9px;
-  height: 78px;
+  height: calc(var(--sw-h) + 14px);
   box-sizing: border-box;
   border: 2.5px solid var(--line);
   border-radius: 18px;
@@ -47,7 +49,7 @@
 
 .cell {
   width: var(--sw-cell);
-  height: 64px;
+  height: var(--sw-h);
   box-sizing: border-box;
   margin-top: 6px;
   display: flex;
@@ -55,7 +57,7 @@
   justify-content: center;
   border-radius: min(13px, calc(var(--sw-cell) * 0.24));
   font-family: var(--font-mono);
-  font-size: clamp(16px, calc(var(--sw-cell) * 0.46), 26px);
+  font-size: clamp(16px, calc(var(--sw-cell) * 0.46), 32px);
   font-weight: 700;
   background: var(--card);
   color: var(--ink);
@@ -105,54 +107,4 @@
   background: var(--orange);
   border: 2px solid var(--line);
   color: var(--on-accent);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  font-family: var(--font-mono);
-}
-
-.statWindow,
-.statSeen,
-.statBest {
-  padding: 12px 14px;
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.statWindow {
-  background: var(--tint-lilac);
-}
-
-.statSeen {
-  background: var(--tint-mint);
-}
-
-.statBest {
-  background: var(--yellow);
-  color: var(--on-accent);
-}
-
-.statLabel {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.statValue {
-  font-size: 19px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.statBestValue {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1;
 }

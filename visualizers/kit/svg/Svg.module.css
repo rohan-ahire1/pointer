@@ -148,7 +148,7 @@
 
 /* Same colour as the player panel behind it, so the label reads as a gap in the edge. */
 .edgeLabel rect {
-  fill: var(--card);
+  fill: var(--stage, var(--card));
 }
 
 .edgeLabel text {

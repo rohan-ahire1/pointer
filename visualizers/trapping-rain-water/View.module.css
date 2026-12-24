@@ -1,5 +1,7 @@
 .chart {
-  --unit: 16px;
+  /* Bars grow to fill the chart, whatever the tallest one is. */
+  --chart-h: 150px;
+  --unit: min(36px, calc(var(--chart-h) / var(--peak)));
   --value-h: 22px;
   position: relative;
   display: flex;
@@ -11,7 +13,7 @@
 
 @media (max-width: 479px) {
   .chart {
-    --unit: 12px;
+    --chart-h: 108px;
   }
 }
 
@@ -26,10 +28,10 @@
   gap: 6px;
 }
 
-/* Every column is as tall as the tallest bar (9 units), with the bar anchored
+/* Every column is as tall as the tallest bar (--peak units), with the bar anchored
    to the bottom, so the water layers share one baseline. */
 .column {
-  height: calc(9 * var(--unit) + var(--value-h));
+  height: calc(var(--peak) * var(--unit) + var(--value-h));
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -94,7 +96,7 @@
   z-index: 0;
   left: calc(var(--from) * (var(--cell) + var(--cell-gap)) - var(--cell-gap) / 2);
   width: calc((var(--to) - var(--from) + 1) * (var(--cell) + var(--cell-gap)));
-  top: calc(8px + var(--value-h) + (9 - var(--top)) * var(--unit));
+  top: calc(8px + var(--value-h) + (var(--peak) - var(--top)) * var(--unit));
   height: calc((var(--top) - var(--base)) * var(--unit));
   box-sizing: border-box;
   background: color-mix(in srgb, var(--sky) 55%, transparent);

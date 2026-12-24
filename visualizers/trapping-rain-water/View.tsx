@@ -21,7 +21,7 @@ export function TrappingRainWaterView({ step }: RainViewProps) {
   return (
     <ViewRoot>
       <Fit n={height.length}>
-        <div className={styles.chart}>
+        <div className={styles.chart} style={{ "--peak": Math.max(1, ...height) } as CSSProperties}>
           {layers.map((layer, idx) => (
             <div
               key={idx}

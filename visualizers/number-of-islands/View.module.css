@@ -65,6 +65,7 @@
 .cell[data-scan="true"] {
   outline: 3px solid var(--inverse-bg);
   outline-offset: 2px;
+  z-index: 2;
 }
 
 .scanTag {

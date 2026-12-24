@@ -1,52 +1,53 @@
+/* Readouts, not boxes: the picture above them is what to look at. */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 12px;
-  font-family: var(--font-mono);
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 12px 16px;
+  padding-top: 16px;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .stat {
-  padding: 12px 14px;
-  border: 2px solid var(--line);
-  border-radius: 14px;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   min-width: 0;
 }
 
-.stat:nth-child(3n + 1) {
-  background: var(--tint-lilac);
+.label {
+  font-size: 14px;
+  color: var(--muted);
 }
 
-.stat:nth-child(3n + 2) {
-  background: var(--tint-mint);
+.value,
+.answerValue {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.stat:nth-child(3n + 3) {
-  background: var(--tint-cream);
-}
-
-.stat[data-answer="true"] {
+/* The answer sits on a marker stroke. */
+.answerValue {
+  padding: 0 12px;
+  border-radius: 10px;
   background: var(--yellow);
   color: var(--on-accent);
+  transition: background-color var(--dur-base) var(--ease-out);
 }
 
-.label {
-  font-size: 12px;
-  font-weight: 700;
+.answerValue[data-pending="true"] {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--muted);
 }
 
-.value {
-  font-size: 19px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.answerValue {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
+@media (max-width: 479px) {
+  .stats:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

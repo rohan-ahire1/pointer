@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Step } from "../types";
+import { Stats } from "../kit";
 import type { SWState } from "./trace";
 import styles from "./View.module.css";
 
@@ -65,20 +66,13 @@ export function SlidingWindowView({ step }: SlidingWindowViewProps) {
         </div>
       </div>
 
-      <div className={styles.stats}>
-        <div className={styles.statWindow}>
-          <span className={styles.statLabel}>window</span>
-          <span className={styles.statValue}>&quot;{windowText}&quot;</span>
-        </div>
-        <div className={styles.statSeen}>
-          <span className={styles.statLabel}>seen</span>
-          <span className={styles.statValue}>{`{${seen.join(",")}}`}</span>
-        </div>
-        <div className={styles.statBest}>
-          <span className={styles.statLabel}>best so far</span>
-          <span className={styles.statBestValue}>{best}</span>
-        </div>
-      </div>
+      <Stats
+        items={[
+          { label: "window", value: `"${windowText}"` },
+          { label: "seen", value: `{${seen.join(",")}}` },
+          { label: "best so far", value: best, answer: true },
+        ]}
+      />
     </div>
   );
 }
