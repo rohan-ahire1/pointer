@@ -1,0 +1,81 @@
+.root {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0.1em 0 0.52em;
+  padding: 0.04em 0.18em 0.1em;
+}
+
+.window {
+  position: absolute;
+  inset: 0;
+  background: var(--yellow);
+  border: 3px solid var(--line);
+  border-radius: 0.24em;
+  animation: grow 1500ms cubic-bezier(0.6, 0, 0.2, 1) 350ms backwards;
+}
+
+.text {
+  position: relative;
+  color: var(--on-accent);
+}
+
+.left,
+.right {
+  position: absolute;
+  top: calc(100% + 0.12em);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9em;
+  height: 1.7em;
+  border: 2px solid var(--line);
+  border-radius: 0.5em;
+  font-family: var(--font-mono);
+  font-size: max(0.24em, 13px);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.left {
+  left: 0.4em;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: run 1500ms cubic-bezier(0.6, 0, 0.2, 1) 350ms backwards;
+}
+
+.right {
+  right: 0.4em;
+  background: var(--orange);
+  color: var(--on-accent);
+}
+
+@keyframes grow {
+  from {
+    right: 86%;
+  }
+}
+
+@keyframes run {
+  from {
+    right: 78%;
+  }
+}
+
+/* In dark mode the letters outside the window would be dark on dark. */
+.text {
+  animation: ink 500ms ease 900ms backwards;
+}
+
+@keyframes ink {
+  from {
+    color: var(--ink);
+  }
+}

@@ -1,13 +1,13 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  padding: 32px 16px 64px;
+  gap: 32px;
+  padding: 24px 16px 48px;
 }
 
 @media (min-width: 768px) {
   .hero {
-    padding: 40px 32px 96px;
+    padding: 40px 32px 72px;
   }
 }
 
@@ -15,8 +15,8 @@
   .hero {
     flex-direction: row;
     align-items: center;
-    gap: 36px;
-    padding: 56px 88px 120px;
+    gap: 56px;
+    padding: 36px 88px 72px;
   }
 }
 
@@ -59,14 +59,6 @@
   .title {
     font-size: 72px;
   }
-}
-
-.highlight {
-  background: var(--yellow);
-  color: var(--on-accent);
-  padding: 0 12px;
-  border-radius: 10px;
-  box-decoration-break: clone;
 }
 
 .lead {
@@ -163,10 +155,10 @@
   }
 }
 
-.patternsNote {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--pen);
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
 }
 
 .group {
@@ -208,29 +200,26 @@
   padding: 0;
   list-style: none;
   display: grid;
-  /* Single column below 480px (design/mocks/C2-Phone.dc.html shows patterns
-     as a full-width stacked list on phone) so PatternCard's compact
-     variant has room to breathe at 320px instead of two cramped columns. */
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-@media (min-width: 480px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  /* Six cards make two rows of three and eight make two of four, so no row
+     is left with a stray card. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 14px;
 }
 
 @media (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px 22px;
+  }
+
+  .grid:has(> :nth-child(7)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 22px;
+  .grid:has(> :nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -259,30 +248,95 @@
   border: var(--border);
   border-radius: 22px;
   box-shadow: var(--shadow-lg);
-  padding: 26px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding-bottom: 22px;
 }
 
-.featureTag {
-  align-self: flex-start;
-  padding: 6px 12px;
+.featureArt {
+  height: 190px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: var(--border);
+  overflow: hidden;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.code,
+.checklist {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 44px);
+  background: var(--card);
   border: var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.code {
+  padding: 8px 0;
   font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  white-space: pre;
+}
+
+.code > span {
+  padding: 5px 14px;
+}
+
+.code > :nth-child(2) {
+  background: var(--yellow);
   color: var(--on-accent);
+}
+
+.checklist > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checklist > span + span {
+  border-top: var(--border);
+}
+
+.check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border);
+  border-radius: 7px;
+  color: var(--on-accent);
+}
+
+[data-done="true"] > .check {
+  background: var(--mint);
 }
 
 .featureTitle {
   margin: 0;
+  padding: 0 24px;
   font-size: 22px;
 }
 
 .featureBody {
   margin: 0;
+  padding: 0 24px;
   font-size: 16px;
   line-height: 1.55;
   color: var(--muted);
@@ -371,24 +425,8 @@
   font-weight: 700;
 }
 
-/* Motion. The highlight is drawn on like a marker, the hero copy settles in
-   line by line, and the buttons behave like blocks: they lift on hover and
+/* Motion. The hero copy settles in line by line, and the buttons behave like blocks: they lift on hover and
    press flat into their shadow on click. */
-
-.highlight {
-  background: linear-gradient(var(--yellow), var(--yellow)) no-repeat 0 0 / 100% 100%;
-  animation: marker 700ms var(--ease-out) 350ms backwards;
-}
-
-@keyframes marker {
-  from {
-    background-size: 0% 100%;
-    color: var(--ink);
-  }
-  40% {
-    color: var(--ink);
-  }
-}
 
 .heroCopy > * {
   animation: settle var(--dur-slow) var(--ease-out) backwards;

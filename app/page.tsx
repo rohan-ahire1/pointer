@@ -3,35 +3,64 @@ import { PATTERN_COUNT, getPatternGroups, getPatterns } from "@/content";
 import { groupNumberRange } from "@/lib/pattern-style";
 import { PatternCard } from "@/components/PatternCard/PatternCard";
 import { WelcomeBackBanner } from "@/components/Home/WelcomeBackBanner/WelcomeBackBanner";
-import { HomeVisualizerCard } from "@/components/Home/HomeVisualizerCard/HomeVisualizerCard";
+import { HeroStage } from "@/components/Home/HeroStage/HeroStage";
+import { WindowHeadline } from "@/components/Home/WindowHeadline/WindowHeadline";
+import { SceneToggle, SceneWalker } from "@/components/PatternScene/SceneWalker";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import styles from "./page.module.css";
 
+const CODE_LINES = ["while seen.has(s[r])", "  seen.delete(s[l])", "  l++", "seen.add(s[r])"];
+const PRACTICE_ROWS = [
+  { title: "Best Time to Buy and Sell Stock", done: true },
+  { title: "Longest Substring", done: true },
+  { title: "Minimum Window Substring", done: false },
+];
+
 const FEATURE_TILES = [
   {
-    tag: "01 WATCH",
-    tagBg: "var(--yellow)",
-    title: "A 60-second explainer",
-    body: "Intuition first. The animation shows why it works before any code appears.",
+    title: "Watch",
+    bg: "var(--tint-yellow)",
+    body: "A one-minute animation shows why the idea works before you see any code.",
+    // eslint-disable-next-line @next/next/no-img-element -- static export serves images as they are
+    art: <img src="/video/sliding-window.jpg" alt="" loading="lazy" className={styles.poster} />,
   },
   {
-    tag: "02 PLAY",
-    tagBg: "var(--mint)",
-    title: "Step through it",
-    body: "Your input, your pace. Forward and back, one line at a time.",
+    title: "Play",
+    bg: "var(--tint-mint)",
+    body: "Type your own input and step forward or back, one line of code at a time.",
+    art: (
+      <span className={styles.code}>
+        {CODE_LINES.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
+    ),
   },
   {
-    tag: "03 PRACTISE",
-    tagBg: "var(--lilac)",
-    title: "Solve the classics",
-    body: "A short, ordered list of real interview problems, with progress saved.",
+    title: "Practise",
+    bg: "var(--tint-lilac)",
+    body: "Solve a short, ordered list of real interview problems. Your progress is saved.",
+    art: (
+      <span className={styles.checklist}>
+        {PRACTICE_ROWS.map((row) => (
+          <span key={row.title} data-done={row.done}>
+            <span className={styles.check}>{row.done ? "✓" : ""}</span>
+            {row.title}
+          </span>
+        ))}
+      </span>
+    ),
   },
 ];
 
 const SHARP_LINKS = [
   { href: "/drill", title: "Pattern drill", body: "Read a problem and name the pattern. Ten quick questions." },
-  { href: "/cheatsheet", title: "Cheat sheet", body: `All ${PATTERN_COUNT} patterns on one page. Print it for the night before.` },
+  {
+    href: "/cheatsheet",
+    title: "Cheat sheet",
+    body: `All ${PATTERN_COUNT} patterns on one page. Print it for the night before.`,
+  },
 ];
 
 /** Home (design/mocks/C2-Home.dc.html / C2-Home-Dark.dc.html). */
@@ -39,17 +68,6 @@ export default function HomePage() {
   const patterns = getPatterns();
   const firstLive = patterns.find((pattern) => pattern.status === "live");
   const groups = getPatternGroups();
-  const liveCount = patterns.filter((pattern) => pattern.status === "live").length;
-  // Matches the mock's "03 is live. more on the way →" while one lesson is
-  // live (the live pattern's number); counts up as lessons ship, and
-  // retires the "more on the way" once everything is live.
-  const liveNote =
-    liveCount === patterns.length
-      ? `All ${patterns.length} patterns →`
-      : liveCount === 1 && firstLive
-        ? `${String(firstLive.number).padStart(2, "0")} is live. more on the way →`
-        : `${String(liveCount).padStart(2, "0")} are live. more on the way →`;
-
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Pointer", url: SITE_URL }} />
@@ -59,11 +77,11 @@ export default function HomePage() {
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{PATTERN_COUNT} patterns. zero memorizing.</p>
           <h1 className={`soft ${styles.title}`}>
-            Algorithms you can <span className={styles.highlight}>watch move.</span>
+            Algorithms you can <WindowHeadline>watch move.</WindowHeadline>
           </h1>
           <p className={styles.lead}>
-            Every interview pattern, explained with a one-minute animation and a visualizer you can poke,
-            pause and step through.
+            Every interview pattern, explained with a one-minute animation and a visualizer you can poke, pause and step
+            through.
           </p>
           <div className={styles.heroActions}>
             {firstLive && (
@@ -79,7 +97,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className={styles.heroVisual}>
-          <HomeVisualizerCard />
+          <HeroStage />
         </div>
       </section>
 
@@ -88,31 +106,33 @@ export default function HomePage() {
           <h2 id="patterns-h" className={`soft ${styles.patternsHeading}`}>
             Pick a pattern
           </h2>
-          <span className={styles.patternsNote}>{liveNote}</span>
+          <SceneToggle />
         </div>
-        {groups.map((group) => (
-          <div key={group.key} className={styles.group}>
-            <div className={styles.groupHead}>
-              <h3 className={styles.groupTitle}>{group.label.toUpperCase()}</h3>
-              <span className={styles.groupBlurb}>{group.description}</span>
-              <span className={styles.groupRange}>{groupNumberRange(group.patterns)}</span>
+        <SceneWalker className={styles.groups}>
+          {groups.map((group) => (
+            <div key={group.key} className={styles.group}>
+              <div className={styles.groupHead}>
+                <h3 className={styles.groupTitle}>{group.label.toUpperCase()}</h3>
+                <span className={styles.groupBlurb}>{group.description}</span>
+                <span className={styles.groupRange}>{groupNumberRange(group.patterns)}</span>
+              </div>
+              <ul className={styles.grid}>
+                {group.patterns.map((pattern) => (
+                  <li key={pattern.slug}>
+                    <PatternCard pattern={pattern} variant="compact" />
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className={styles.grid}>
-              {group.patterns.map((pattern) => (
-                <li key={pattern.slug}>
-                  <PatternCard pattern={pattern} variant="compact" />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+          ))}
+        </SceneWalker>
       </section>
 
       <section className={styles.features} aria-label="How Pointer teaches a pattern">
         {FEATURE_TILES.map((tile) => (
-          <div key={tile.tag} className={styles.featureTile}>
-            <span className={styles.featureTag} style={{ background: tile.tagBg }}>
-              {tile.tag}
+          <div key={tile.title} className={styles.featureTile}>
+            <span aria-hidden="true" className={styles.featureArt} style={{ background: tile.bg }}>
+              {tile.art}
             </span>
             <h3 className={`soft ${styles.featureTitle}`}>{tile.title}</h3>
             <p className={styles.featureBody}>{tile.body}</p>

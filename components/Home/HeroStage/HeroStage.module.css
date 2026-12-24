@@ -1,0 +1,154 @@
+.stage {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: place 650ms var(--ease-out) 150ms backwards;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: var(--border);
+  background: var(--card-2);
+}
+
+.tab {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  border-right: var(--border);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.tab:last-child {
+  border-right: 0;
+}
+
+.tab:focus-visible {
+  outline-offset: -4px;
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--yellow);
+  color: var(--on-accent);
+}
+
+@media (hover: hover) {
+  .tab[aria-pressed="false"]:hover {
+    background: var(--tint-yellow);
+  }
+}
+
+/* One fixed height for all four, so switching never moves the page. */
+.view {
+  height: 320px;
+  padding: 18px 16px 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: enter 400ms var(--ease-out);
+}
+
+/* The picture alone tells the story here. The lesson shows the queue, stack
+   and counters underneath it. */
+.view:not([data-act="sliding-window"]) > * > :not(:first-child) {
+  display: none;
+}
+
+.note {
+  margin: 0;
+  height: 72px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--pen);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px 16px;
+}
+
+.play {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mint);
+  color: var(--on-accent);
+  border: var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.play:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--shadow);
+}
+
+.scrubber {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--orange);
+}
+
+.open {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (min-width: 640px) {
+  .tab {
+    font-size: 15px;
+  }
+
+  .view,
+  .note {
+    padding-inline: 26px;
+  }
+
+  .controls {
+    padding: 0 26px 24px;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes place {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-2deg);
+  }
+}
