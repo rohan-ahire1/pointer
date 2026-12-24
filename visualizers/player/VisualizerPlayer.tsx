@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ChangeEvent, CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
+import { CodeText } from "@/components/PatternCode/CodeText";
 import { CODE_LANG_LABELS, setCodeLang, useCodeLang, type CodeLang } from "@/lib/code-lang";
+import { tokenize } from "@/lib/highlight";
 import type { Step, Visualizer } from "../types";
 import { applyGuess, nextGuessStep, START_GUESSING, type Guessing } from "./predict";
 import { readSharedRun, sharedRunUrl } from "./share";
@@ -40,7 +42,7 @@ function guessStatus(guessing: Guessing, finished: boolean): string {
 /**
  * Shared player UI for every pattern visualizer (design/visualizer-spec.md):
  * input field, presets, Back / Step / Play-Pause / Reset, speed, keyboard
- * shortcuts, step counter, scrubber, share link, narration bubble, code panel
+ * shortcuts, step counter, scrubber, share link, narration, code panel
  * with its language toggle, and "guess the next line" mode. Each visualizer
  * only supplies `trace` + a small `View` — everything else (including this
  * component) is generic over `<I, S>`.
@@ -64,6 +66,9 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
   const errorId = useId();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const codeRef = useRef<HTMLDivElement>(null);
   // Whether any part of the player is on screen. The phone transport bar
   // (fixed to the viewport bottom) only shows while it is, so it never
   // covers the rest of the lesson or the footer.
@@ -85,6 +90,7 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
   const atEnd = hasSteps && clampedIndex >= lastIndex;
 
   const shownCode = lang === "py" && python ? python.code : code;
+  const codeTokens = useMemo(() => shownCode.map((line) => tokenize(line, lang)), [shownCode, lang]);
   // Every step's highlighted lines in the language on screen. Line numbers
   // differ between languages, so guess mode has to compare these, not `lines`.
   const shownLines = useMemo(() => {
@@ -153,6 +159,38 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
     observer.observe(panel);
     return () => observer.disconnect();
   }, []);
+
+  // The note and the picture only ever grow during a run, so nothing below
+  // them jumps while stepping. New input or a new width starts over.
+  useLayoutEffect(() => {
+    const boxes = [noteRef.current, viewRef.current];
+    const forget = () => {
+      for (const box of boxes) if (box) box.style.minHeight = "";
+    };
+    window.addEventListener("resize", forget);
+    return () => {
+      window.removeEventListener("resize", forget);
+      forget();
+    };
+  }, [raw]);
+  useLayoutEffect(() => {
+    for (const box of [noteRef.current, viewRef.current]) {
+      if (box) box.style.minHeight = `${box.offsetHeight}px`;
+    }
+  }, [raw, clampedIndex]);
+
+  // Long solutions scroll beside the picture; keep the running line in sight.
+  useEffect(() => {
+    const list = codeRef.current;
+    const running = list?.querySelectorAll<HTMLElement>("[data-active]");
+    if (!list || !running?.length) return;
+    const top = running[0].offsetTop;
+    const last = running[running.length - 1];
+    const bottom = last.offsetTop + last.offsetHeight;
+    if (top < list.scrollTop || bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = Math.max(0, top - list.clientHeight / 3);
+    }
+  }, [clampedIndex, lang]);
 
   const clearGuess = useCallback(() => {
     setGuessing((prev) => (prev ? { ...prev, misses: 0, last: null, wrongLine: null } : prev));
@@ -268,8 +306,6 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     // ...or when Space/Enter is what activates a focused button.
     if (tag === "BUTTON" && (event.key === " " || event.key === "Enter")) return;
-    // ...or when ← → should scroll a focused scrollable area (the code panel).
-    if (target?.dataset.scrollArrows !== undefined && (event.key === "ArrowLeft" || event.key === "ArrowRight")) return;
 
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -310,7 +346,7 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.left}>
+      <div className={styles.header}>
         <h3 className={`soft ${styles.title}`}>{title}</h3>
 
         <div className={styles.inputRow}>
@@ -330,161 +366,102 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
             style={{ "--input-ch": inputMaxLength } as CSSProperties}
           />
           {presets.length > 0 && (
-            <>
+            <div className={styles.presets}>
               <span className={styles.orTry}>or try</span>
-              <div className={styles.presets}>
-                {presets.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => loadPreset(preset)}
-                    aria-label={`Load example ${preset}`}
-                    className={styles.presetChip}
-                  >
-                    &quot;{preset}&quot;
-                  </button>
-                ))}
-              </div>
-            </>
+              {presets.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => loadPreset(preset)}
+                  aria-label={`Load example ${preset}`}
+                  aria-pressed={raw === preset}
+                  className={styles.presetChip}
+                >
+                  <span>{preset}</span>
+                </button>
+              ))}
+            </div>
           )}
         </div>
-        {inputHint && (
-          <span id={hintId} className={styles.hint}>
-            {inputHint}
-          </span>
-        )}
+        <div className={styles.hintRow}>
+          {inputHint && (
+            <span id={hintId} className={styles.hint}>
+              {inputHint}
+            </span>
+          )}
+          <div className={styles.share}>
+            <span role="status" className={styles.copyStatus}>
+              {copyStatus}
+            </span>
+            <button type="button" onClick={copyLink} disabled={!hasSteps} className={styles.linkButton}>
+              Copy link to this step
+            </button>
+          </div>
+        </div>
         {error && (
           <span id={errorId} role="alert" className={styles.error}>
             {error}
           </span>
         )}
+      </div>
 
-        {currentStep ? (
-          <View step={currentStep} input={parsed as I} />
-        ) : (
-          <p className={styles.emptyState}>Fix the input above to see the trace.</p>
-        )}
-
+      <div className={styles.stage} data-stage>
         <div
+          ref={noteRef}
           className={styles.narration}
           data-done={atEnd}
           aria-live={playing ? "off" : "polite"}
           aria-atomic="true"
         >
-          <span aria-hidden="true" className={styles.narrationEyebrow}>
-            what&rsquo;s happening
-          </span>
           <span key={hasSteps ? clampedIndex : "empty"} className={styles.narrationNote}>
             {currentStep?.note ?? "Nothing to trace yet."}
           </span>
           <span className="sr-only">{srSummary}</span>
         </div>
 
-        {/* Below ~768px this row and the step label below it become a
-            sticky bar pinned to the bottom of the viewport (design/mocks/
-            C2-PhoneLesson.dc.html) — the same Reset/Back/Play/Step buttons
-            and handlers as the desktop layout, just repositioned by CSS
-            (see .transport in VisualizerPlayer.module.css), so there is
-            only ever one set of controls in the accessibility tree. The
-            bar only shows while the player is on screen (data-in-view),
-            so it never covers the Solve section or footer. */}
-        <div className={styles.transport}>
-          <div className={styles.controls}>
-            <button
-              type="button"
-              onClick={reset}
-              aria-label="Reset to the first step"
-              className={styles.iconButton}
-            >
-              <ResetIcon />
-            </button>
-            <button type="button" onClick={() => step(-1)} disabled={!hasSteps} className={styles.button}>
-              ← Back
-            </button>
-            <button type="button" onClick={() => step(1)} disabled={!hasSteps} className={styles.buttonAccent}>
-              Step →
-            </button>
-            <button
-              type="button"
-              onClick={togglePlay}
-              disabled={!hasSteps || guessing !== null}
-              className={styles.buttonPlay}
-            >
-              {playLabel}
-            </button>
-            <div role="group" aria-label="Playback speed" className={styles.speedGroup}>
-              {SPEEDS.map((value) => {
-                const on = speed === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setSpeed(value)}
-                    aria-pressed={on}
-                    className={on ? styles.speedButtonActive : styles.speedButton}
-                  >
-                    {value}×
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className={styles.progressRow}>
-            <input
-              type="range"
-              min={0}
-              max={Math.max(lastIndex, 0)}
-              value={clampedIndex}
-              disabled={!hasSteps}
-              onChange={(event) => jumpTo(Number(event.target.value))}
-              aria-label="Jump to a step"
-              aria-valuetext={stepLabel}
-              className={styles.scrubber}
-            />
-            <span className={styles.stepLabel}>{stepLabel}</span>
-          </div>
-        </div>
-
-        <div className={styles.shareRow}>
-          <button type="button" onClick={copyLink} disabled={!hasSteps} className={styles.linkButton}>
-            Copy link to this step
-          </button>
-          <span role="status" className={styles.copyStatus}>
-            {copyStatus}
-          </span>
+        <div ref={viewRef} className={styles.view}>
+          {currentStep ? (
+            <View step={currentStep} input={parsed as I} />
+          ) : (
+            <p className={styles.emptyState}>Fix the input above to see the trace.</p>
+          )}
         </div>
       </div>
 
-      <div className={styles.right}>
+      <div className={styles.code}>
         <div className={styles.codeHeader}>
-          <span className={styles.codeBadge}>solution.{lang}</span>
-          {python && (
-            <div role="group" aria-label="Code language" className={styles.langGroup}>
-              {CODE_LANGS.map((value) => {
-                const on = lang === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setCodeLang(value)}
-                    aria-pressed={on}
-                    className={on ? styles.speedButtonActive : styles.speedButton}
-                  >
-                    {CODE_LANG_LABELS[value]}
-                  </button>
-                );
-              })}
+          {python ? (
+            <div role="group" aria-label="Code language" className={styles.segmented}>
+              {CODE_LANGS.map((value) => (
+                <button key={value} type="button" onClick={() => setCodeLang(value)} aria-pressed={lang === value}>
+                  {CODE_LANG_LABELS[value]}
+                </button>
+              ))}
             </div>
+          ) : (
+            <span className={styles.codeTitle}>{CODE_LANG_LABELS[lang]}</span>
           )}
+          <button
+            type="button"
+            onClick={toggleGuessing}
+            disabled={!hasSteps}
+            aria-pressed={guessing !== null}
+            className={styles.guessToggle}
+          >
+            Guess the next line
+          </button>
         </div>
-        {/* Focusable so keyboard users can scroll it when the code is wider
-            than the panel (phone widths); ← → scroll it instead of stepping. */}
+        <span role="status" className={styles.guessStatus}>
+          {guessing ? guessStatus(guessing, guessTarget < 0) : ""}
+        </span>
+        {/* Focusable so keyboard users can scroll it when the solution is
+            taller than the picture beside it. */}
         <div
+          ref={codeRef}
           role="list"
           aria-label={`${CODE_LANG_LABELS[lang]} solution`}
           className={styles.codeList}
           tabIndex={0}
-          data-scroll-arrows
         >
           {shownCode.map((line, index) => {
             const active = activeLines.includes(index);
@@ -499,11 +476,16 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
                 <span aria-hidden="true" className={styles.codeLineNumber}>
                   {index + 1}
                 </span>
-                <span className={styles.codeText}>{line === "" ? " " : line}</span>
+                <span
+                  className={styles.codeText}
+                  style={{ "--indent": `${line.search(/\S|$/) + 2}ch` } as CSSProperties}
+                >
+                  {line === "" ? " " : <CodeText tokens={codeTokens[index]} />}
+                </span>
               </>
             );
             return (
-              <div key={index} role="listitem" className={styles.codeRow}>
+              <div key={index} role="listitem" data-active={active || undefined}>
                 {guessing && guessTarget >= 0 && line.trim() !== "" ? (
                   <button
                     type="button"
@@ -520,20 +502,53 @@ export function VisualizerPlayer<I, S>({ visualizer }: VisualizerPlayerProps<I, 
             );
           })}
         </div>
+      </div>
 
-        <div className={styles.guessBar}>
+      {/* One bar for every width. It sticks to the bottom of the window while
+          the player is taller than it; below 768px it is fixed there and only
+          shows while the player is on screen (data-in-view), so it never
+          covers the Solve section or footer. */}
+      <div className={styles.transport}>
+        <div className={styles.controls}>
+          <button type="button" onClick={reset} aria-label="Reset to the first step" className={styles.iconButton}>
+            <ResetIcon />
+          </button>
+          <button type="button" onClick={() => step(-1)} disabled={!hasSteps} className={styles.button}>
+            ← Back
+          </button>
           <button
             type="button"
-            onClick={toggleGuessing}
-            disabled={!hasSteps}
-            aria-pressed={guessing !== null}
-            className={guessing ? styles.guessToggleActive : styles.guessToggle}
+            onClick={togglePlay}
+            disabled={!hasSteps || guessing !== null}
+            className={styles.buttonPlay}
           >
-            Guess the next line
+            {playLabel}
           </button>
-          <span role="status" className={styles.guessStatus}>
-            {guessing ? guessStatus(guessing, guessTarget < 0) : "▶ marks the line running now"}
-          </span>
+          <button type="button" onClick={() => step(1)} disabled={!hasSteps} className={styles.button}>
+            Step →
+          </button>
+        </div>
+        <div className={styles.progressRow}>
+          <input
+            type="range"
+            min={0}
+            max={Math.max(lastIndex, 0)}
+            value={clampedIndex}
+            disabled={!hasSteps}
+            onChange={(event) => jumpTo(Number(event.target.value))}
+            aria-label="Jump to a step"
+            aria-valuetext={stepLabel}
+            className={styles.scrubber}
+            style={{ "--done": `${lastIndex > 0 ? (clampedIndex / lastIndex) * 100 : 0}%` } as CSSProperties}
+          />
+          <span className={styles.stepLabel}>{stepLabel}</span>
+        </div>
+        <div role="group" aria-label="Playback speed" className={`${styles.segmented} ${styles.speed}`}>
+          {SPEEDS.map((value) => (
+            <button key={value} type="button" onClick={() => setSpeed(value)} aria-pressed={speed === value}>
+              {value}×
+            </button>
+          ))}
         </div>
       </div>
     </div>

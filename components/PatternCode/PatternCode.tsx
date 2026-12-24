@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { CODE_LANG_LABELS, useCodeLang } from "@/lib/code-lang";
 import { tokenize } from "@/lib/highlight";
 import type { PatternGuide } from "@/content/guides";
+import { CodeText } from "./CodeText";
 import styles from "./PatternCode.module.css";
 
 type PatternCodeProps = {
@@ -48,16 +49,6 @@ export function PatternCode({ template, patternName, heading, kind = "template",
     }
   }
 
-  const paint = (tokens: ReturnType<typeof tokenize>) =>
-    tokens.map((token, index) =>
-      token.kind ? (
-        <span key={index} className={styles[token.kind]}>
-          {token.text}
-        </span>
-      ) : (
-        token.text
-      ),
-    );
   const tokens = tokenize(code, lang);
 
   const controls = (
@@ -94,10 +85,10 @@ export function PatternCode({ template, patternName, heading, kind = "template",
           {wrap
             ? toLines(tokens).map(({ parts, indent }, index) => (
                 <span key={index} className={styles.line} style={{ "--indent": `${indent + 2}ch` } as CSSProperties}>
-                  {parts.length ? paint(parts) : "\n"}
+                  {parts.length ? <CodeText tokens={parts} /> : "\n"}
                 </span>
               ))
-            : paint(tokens)}
+            : <CodeText tokens={tokens} />}
         </code>
       </pre>
       {!heading && controls}

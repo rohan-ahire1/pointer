@@ -103,7 +103,7 @@ describe("VisualizerPlayer autoplay + aria-live", () => {
 
   it("switches the narration region to aria-live=off while playing, and back to polite when paused", () => {
     const region = renderPlayer();
-    const narration = screen.getByText(/what.s happening/i).closest("[aria-live]");
+    const narration = region.querySelector("[aria-live]");
     expect(narration).toHaveAttribute("aria-live", "polite");
 
     fireEvent.keyDown(region, { key: " " });

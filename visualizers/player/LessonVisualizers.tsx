@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { SHOW_VISUALIZER_EVENT } from "@/lib/visualizer-events";
 import { getVisualizer } from "../index";
@@ -16,7 +17,7 @@ const subscribeNever = () => () => {};
  * pass ids and this resolves them from the registry. `?v=<id>` opens a specific
  * one, which is what share links and problem-page links rely on.
  */
-export function LessonVisualizers({ ids }: { ids: string[] }) {
+export function LessonVisualizers({ ids, color }: { ids: string[]; color: string }) {
   const search = useSyncExternalStore(
     subscribeNever,
     () => window.location.search,
@@ -44,7 +45,7 @@ export function LessonVisualizers({ ids }: { ids: string[] }) {
   if (!visualizer) return null;
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} className={styles.root} style={{ "--chip": color } as CSSProperties}>
       {ids.length > 1 && (
         <div role="group" aria-label="Choose an algorithm to run" className={styles.picker}>
           {ids.map((id) => {

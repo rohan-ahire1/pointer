@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPattern, getPatterns, getPatternGroups, problemsForPattern, PATTERN_GROUPS } from "@/content";
+import { chipColorForNumber } from "@/lib/pattern-style";
 import { getAdjacentPatterns } from "@/lib/pattern-nav";
 import { LessonVisualizers } from "@/visualizers/player/LessonVisualizers";
 import { LessonNav } from "@/components/Lesson/LessonNav/LessonNav";
@@ -117,7 +118,10 @@ export default async function PatternPage({ params }: PatternPageProps) {
               <kbd className={styles.key}>End</kbd> jump
             </div>
           </div>
-          <LessonVisualizers ids={[pattern.visualizer, ...(pattern.moreVisualizers ?? [])]} />
+          <LessonVisualizers
+            ids={[pattern.visualizer, ...(pattern.moreVisualizers ?? [])]}
+            color={chipColorForNumber(pattern.number)}
+          />
         </section>
 
         <SolveSection

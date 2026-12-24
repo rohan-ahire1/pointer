@@ -1,46 +1,87 @@
+/* Header on top, the picture on a wash of the lesson's colour beside the
+   code, and one bar of controls underneath. */
 .panel {
+  --stage: color-mix(in srgb, var(--chip, var(--yellow)) calc(var(--wash) * 0.65), var(--card));
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--card);
   border: var(--border);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-xl);
-  overflow: hidden;
+  /* clip, not hidden: hidden would stop the controls sticking to the window. */
+  overflow: clip;
 }
 
-@media (min-width: 900px) {
-  .panel {
-    grid-template-columns: 7fr 5fr;
-  }
-}
-
-.left {
-  padding: 28px 24px;
+.header {
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   min-width: 0;
-  border-bottom: var(--border);
 }
 
-@media (min-width: 900px) {
-  .left {
-    padding: 32px 36px;
-    border-bottom: 0;
-    border-right: var(--border);
-  }
+.hintRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .title {
   margin: 0;
-  font-size: 20px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.share {
+  flex: none;
+  margin-left: auto;
+  position: relative;
+}
+
+.linkButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
   font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--past-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.linkButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* A small note that pops up over the link, so nothing around it moves. */
+.copyStatus {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 1;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.copyStatus:empty {
+  padding: 0;
 }
 
 .inputRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 10px 12px;
   flex-wrap: wrap;
 }
 
@@ -59,260 +100,149 @@
   padding: 0 14px;
   border: var(--border);
   border-radius: var(--radius-btn);
-  background: var(--tint-yellow);
+  background: var(--card);
   color: var(--ink);
   /* Wide enough for the visualizer's longest input (up to 26 characters),
-     never narrower than Sliding Window's original 170px or wider than the column. */
+     never narrower than 170px or wider than the column. */
   width: max(170px, calc(min(var(--input-ch, 10), 26) * 1ch + 30px));
   max-width: 100%;
 }
 
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
 .orTry {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
 }
 
-.presets {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .presetChip {
+  max-width: min(240px, 100%);
   min-height: 44px;
-  padding: 0 12px;
-  background: var(--card);
-  border: var(--border);
-  border-radius: var(--radius-chip);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--stage);
   font-family: var(--font-mono);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.presetChip span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An outline as well as the colour, so the loaded example isn't colour alone. */
+.presetChip[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--line);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .presetChip:hover {
+    background: var(--hl);
+  }
 }
 
 .hint {
-  margin-top: -10px;
   font-size: 14px;
   color: var(--muted);
 }
 
 .error {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--pen);
 }
 
-.emptyState {
-  margin: 0;
-  padding: 20px;
-  border: 2px dashed var(--past-line);
-  border-radius: var(--radius-card);
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.narration {
+/* The picture. */
+.stage {
+  min-width: 0;
+  padding: 22px 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 18px;
-  background: var(--tint-cream);
-  border: var(--border);
-  border-radius: 16px 16px 16px 4px;
-  min-height: 58px;
-  box-sizing: border-box;
+  gap: 20px;
+  background: var(--stage);
+  border-top: var(--border);
 }
 
-.narration[data-done="true"] {
-  background: var(--tint-mint);
-}
-
-.narrationEyebrow {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--pen);
-  line-height: 1;
-}
-
-.narrationNote {
+/* Two lines are always kept, so a longer sentence doesn't move the picture. */
+.narration {
+  min-height: calc(2 * 1.35em);
   font-size: 19px;
   font-weight: 700;
   line-height: 1.35;
-  animation: fade-in var(--dur-base) ease-in-out;
 }
 
-@keyframes fade-in {
+.narrationNote {
+  display: block;
+  max-width: 34em;
+  text-wrap: pretty;
+  animation: note-in var(--dur-base) var(--ease-out);
+}
+
+.narration[data-done="true"] .narrationNote::before {
+  content: "✓ " / "";
+}
+
+@keyframes note-in {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
+    transform: translateY(5px);
   }
 }
 
-.transport {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.iconButton {
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--card);
-  border: var(--border);
-  border-radius: var(--radius-btn);
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
-}
-
-.button,
-.buttonAccent,
-.buttonPlay {
-  height: 50px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: var(--border);
-  border-radius: var(--radius-btn);
-  box-shadow: var(--shadow-sm);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.button {
-  background: var(--card);
-  color: var(--ink);
-}
-
-.buttonAccent {
-  background: var(--mint);
-  color: var(--on-accent);
-}
-
-.buttonPlay {
-  padding: 0 24px;
-  background: var(--orange);
-  color: var(--on-accent);
-}
-
-.button:disabled,
-.buttonAccent:disabled,
-.buttonPlay:disabled,
-.iconButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.speedGroup {
-  display: flex;
-  margin-left: auto;
-  border: var(--border);
-  border-radius: var(--radius-btn);
-  overflow: hidden;
-}
-
-.speedButton,
-.speedButtonActive {
-  height: 44px;
-  min-width: 50px;
-  padding: 0 10px;
-  border: 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.speedButton {
-  background: var(--card);
-  color: var(--ink);
-}
-
-.speedButtonActive {
-  background: var(--inverse-bg);
-  color: var(--inverse-fg);
-}
-
-.progressRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.stepLabel {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--muted);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Tall hit area around a thin track, so it's easy to grab with a thumb. */
-.scrubber {
+.view {
   flex: 1 1 auto;
+  box-sizing: border-box;
   min-width: 0;
-  height: 44px;
-  margin: 0;
-  accent-color: var(--pen);
-  background: transparent;
-  cursor: pointer;
-}
-
-.scrubber:disabled {
-  cursor: not-allowed;
-}
-
-.shareRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: -10px;
-}
-
-.linkButton {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.linkButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.copyStatus {
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.right {
-  background: var(--card-2);
-  padding: 24px 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+}
+
+/* The picture sits in the middle of the free space, its readouts at the bottom. */
+.view > div {
+  flex: 1 1 auto;
+}
+
+.view > div > :first-child,
+.view > div > :last-child {
+  margin-top: auto;
+}
+
+.emptyState {
+  margin: auto 0;
+  padding: 28px;
+  border: 2px dashed var(--past-line);
+  border-radius: var(--radius-card);
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* The code. */
+.code {
   min-width: 0;
+  min-height: 0;
+  padding: 16px 0 18px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-2);
+  border-top: var(--border);
 }
 
 .codeHeader {
-  padding: 0 24px;
+  padding: 0 18px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -320,52 +250,52 @@
   gap: 8px;
 }
 
-.codeBadge {
-  font-family: var(--font-mono);
-  font-size: 13px;
+.codeTitle {
+  font-size: 15px;
   font-weight: 700;
-  padding: 5px 10px;
-  background: var(--card);
-  border: var(--border);
-  border-radius: 9px;
 }
 
-.langGroup {
+.segmented {
   display: flex;
-  border: var(--border);
+  flex: none;
+  padding: 3px;
   border-radius: var(--radius-btn);
-  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
-.langGroup .speedButton,
-.langGroup .speedButtonActive {
-  padding: 0 12px;
-}
-
-.guessBar {
-  padding: 2px 24px 0;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-}
-
-.guessToggle,
-.guessToggleActive {
+.segmented button {
+  min-width: 46px;
   min-height: 44px;
-  padding: 0 14px;
-  border: var(--border);
-  border-radius: var(--radius-btn);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink);
   font-size: 14px;
   font-weight: 700;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
 }
 
 .guessToggle {
-  background: var(--card);
-  color: var(--ink);
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--pen);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.guessToggleActive {
+.guessToggle[aria-pressed="true"] {
   background: var(--inverse-bg);
   color: var(--inverse-fg);
 }
@@ -375,52 +305,63 @@
   cursor: not-allowed;
 }
 
+@media (hover: hover) {
+  .guessToggle:hover:not(:disabled, [aria-pressed="true"]) {
+    background: var(--hl);
+    color: var(--ink);
+  }
+}
+
 .guessStatus {
-  flex: 1 1 180px;
-  font-size: 14px;
-  color: var(--muted);
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.guessStatus:not(:empty) {
+  padding-bottom: 10px;
 }
 
 .codeList {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.5;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--past-line) transparent;
 }
 
-.codeRow {
-  display: flex;
-  min-width: max-content;
+/* Inset so the focus ring isn't clipped by the panel's edge. */
+.codeList:focus-visible {
+  outline-offset: -3px;
 }
 
 .codeLine,
 .codeLineActive,
 .codeLineWrong {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
-  flex: 1 1 auto;
   gap: 10px;
-  padding: 6px 16px 6px 10px;
-  margin: 0 12px;
-  border-radius: 8px;
+  padding: 3px 16px 3px 10px;
   font-weight: 500;
-  white-space: pre;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.codeLineActive {
+  background: var(--hl);
 }
 
 .codeLineButton {
+  min-height: 32px;
+  align-items: center;
   border: 0;
-  background: none;
   font: inherit;
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.codeLineButton.codeLineActive {
-  background: var(--hl);
+.codeLineButton:not(.codeLineActive) {
+  background: none;
 }
 
 @media (hover: hover) {
@@ -433,18 +374,35 @@
 .codeLineWrong {
   outline: 2px dashed var(--pen);
   outline-offset: -2px;
+  animation: nudge var(--dur-base) var(--ease-out);
 }
 
-.codeLineActive {
-  background: var(--hl);
-  font-weight: 700;
+@keyframes nudge {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
 }
 
 .codeMark {
-  width: 14px;
+  width: 12px;
   flex-shrink: 0;
   color: var(--pen);
   font-size: 11px;
+  line-height: 21px;
+}
+
+.codeLineActive .codeMark {
+  animation: step-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
 }
 
 .codeLineNumber {
@@ -459,18 +417,224 @@
   color: var(--ink);
 }
 
+/* Long lines carry on two characters past where they started. */
 .codeText {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: var(--indent);
+  text-indent: calc(-1 * var(--indent));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: var(--ink);
 }
 
-/* Phone (design/mocks/C2-PhoneLesson.dc.html): the transport row becomes a
-   sticky bar pinned to the bottom of the viewport, with the step counter
-   above the buttons (column-reverse flips the visual order without
-   touching DOM/tab order) and safe-area padding for notched devices. The
-   speed buttons are dropped here — 0.5x/1x/2x is still reachable once the
-   viewport is wide enough to show them. Button order is reordered to
-   Reset / Back / Play / Step to match the mock while keeping keyboard tab
-   order (Reset, Back, Step, Play) unchanged. */
+/* The controls. */
+.transport {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  background: var(--card);
+  border-top: var(--border);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iconButton,
+.button,
+.buttonPlay {
+  height: 48px;
+  border: var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.iconButton {
+  width: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button {
+  padding: 0 18px;
+}
+
+/* The one raised button. */
+.buttonPlay {
+  min-width: 124px;
+  padding: 0 22px;
+  background: var(--orange);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.button:disabled,
+.buttonPlay:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .iconButton:hover,
+  .button:hover:not(:disabled) {
+    background: var(--hl);
+  }
+
+  .buttonPlay:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.iconButton:active,
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+  transition-duration: 60ms;
+}
+
+.buttonPlay:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--shadow);
+  transition-duration: 60ms;
+}
+
+.progressRow {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stepLabel {
+  font-size: 15px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tall hit area around the track, so it's easy to grab with a thumb. */
+.scrubber {
+  --track: linear-gradient(to right, var(--ink) var(--done), color-mix(in srgb, var(--ink) 16%, var(--card)) var(--done));
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrubber::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.scrubber::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.scrubber::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.scrubber::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.scrubber:disabled {
+  cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+  .panel {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
+
+  .header,
+  .transport {
+    grid-column: 1 / -1;
+  }
+
+  .header {
+    gap: 8px;
+    padding: 22px 28px 10px;
+  }
+
+  .stage {
+    --cell-max: 72px;
+    min-height: 500px;
+    box-sizing: border-box;
+    padding: 28px 32px 24px;
+  }
+
+  .narration {
+    font-size: 24px;
+  }
+
+  /* The picture sets the height; a longer solution scrolls beside it. */
+  .code {
+    height: 0;
+    min-height: 100%;
+    box-sizing: border-box;
+    border-left: var(--border);
+  }
+
+  .codeList {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--past-line) transparent;
+  }
+
+  .transport {
+    padding: 14px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codeList {
+    scroll-behavior: auto;
+  }
+}
+
+/* Phone: the controls are pinned to the window with the step count above
+   the buttons, and safe-area padding for notched screens. */
 @media (max-width: 767px) {
   .transport {
     position: fixed;
@@ -478,13 +642,14 @@
     right: 0;
     bottom: 0;
     z-index: 35;
-    flex-direction: column-reverse;
+    flex-flow: column-reverse nowrap;
+    align-items: stretch;
     gap: 6px;
-    background: var(--card);
-    border-top: var(--border);
-    box-shadow: var(--shadow-lg);
     padding: 8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
       calc(12px + env(safe-area-inset-left));
+    transition:
+      transform var(--dur-base) ease-in-out,
+      visibility var(--dur-base);
   }
 
   .panel[data-in-view="false"] .transport {
@@ -492,140 +657,64 @@
     visibility: hidden;
   }
 
-  .transport {
-    transition:
-      transform var(--dur-base) ease-in-out,
-      visibility var(--dur-base);
+  .header {
+    padding: 18px 16px 8px;
+  }
+
+  .input {
+    flex: 1 1 170px;
+  }
+
+  /* One swipe row, with the next example peeking in from the edge. */
+  .presets {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .orTry,
+  .presetChip {
+    flex: none;
+  }
+
+  .codeHeader {
+    padding: 0 12px 8px;
+  }
+
+  .segmented button {
+    padding: 0 10px;
+  }
+
+  .guessToggle {
+    padding: 0 8px;
+  }
+
+  .progressRow {
+    flex: none;
   }
 
   .controls {
-    flex-wrap: nowrap;
     gap: 6px;
   }
 
-  .iconButton {
-    order: 1;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-  }
-
   .button,
-  .buttonAccent,
   .buttonPlay {
     flex: 1 1 0;
     min-width: 0;
-    height: 48px;
     padding: 0 6px;
-    font-size: 14px;
+    font-size: 15px;
   }
 
-  .button {
-    order: 2;
-  }
-
-  .buttonPlay {
-    order: 3;
-  }
-
-  .buttonAccent {
-    order: 4;
-  }
-
-  .speedGroup {
+  .speed,
+  .scrubber {
     display: none;
   }
 
   .stepLabel {
     width: 100%;
     text-align: center;
-  }
-
-  .scrubber {
-    display: none;
-  }
-}
-
-/* Inset so the focus ring isn't clipped by the panel's overflow: hidden. */
-.codeList:focus-visible {
-  outline-offset: -3px;
-}
-
-/* Motion: the transport buttons press flat into their shadow like keys,
-   and the running-line highlight crossfades from line to line with its ▶
-   marker stepping in, so you can follow where execution went. */
-.iconButton,
-.button,
-.buttonAccent,
-.buttonPlay,
-.presetChip {
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .iconButton:hover:not(:disabled),
-  .button:hover:not(:disabled),
-  .buttonAccent:hover:not(:disabled),
-  .buttonPlay:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: var(--shadow-md);
-  }
-
-  .presetChip:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-sm);
-  }
-}
-
-.iconButton:active:not(:disabled),
-.button:active:not(:disabled),
-.buttonAccent:active:not(:disabled),
-.buttonPlay:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--shadow);
-  transition-duration: 60ms;
-}
-
-.presetChip:active {
-  transform: translate(0, 0);
-  box-shadow: 0 0 0 var(--shadow);
-  transition-duration: 60ms;
-}
-
-.speedButton,
-.speedButtonActive {
-  transition:
-    background-color var(--dur-base) var(--ease-out),
-    color var(--dur-base) var(--ease-out);
-}
-
-.codeLine,
-.codeLineActive {
-  transition: background-color var(--dur-base) var(--ease-out);
-}
-
-.codeLineWrong {
-  animation: nudge var(--dur-base) var(--ease-out);
-}
-
-@keyframes nudge {
-  25% {
-    transform: translateX(-3px);
-  }
-  75% {
-    transform: translateX(3px);
-  }
-}
-
-.codeLineActive .codeMark {
-  animation: step-in var(--dur-base) var(--ease-out);
-}
-
-@keyframes step-in {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
   }
 }
