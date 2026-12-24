@@ -10,10 +10,6 @@ type SlidingWindowViewProps = {
 
 type CellState = "waiting" | "in-window" | "incoming" | "left-behind";
 
-/** Matches --sw-cell-w / --sw-cell-gap in View.module.css — kept in sync so the capsule's pixel math lines up with the cells' CSS widths. */
-const CELL_WIDTH = 56;
-const CELL_GAP = 8;
-
 /**
  * Cell states (design/visualizer-spec.md):
  * - waiting: card background, solid border (the default look).
@@ -33,38 +29,40 @@ export function SlidingWindowView({ step }: SlidingWindowViewProps) {
   const windowText = r >= 0 ? s.slice(l, Math.max(l, windowEndExclusive)) : "";
   const showCapsule = windowLength > 0;
   const capsuleStyle: CSSProperties = {
-    left: l * (CELL_WIDTH + CELL_GAP),
-    width: windowLength * (CELL_WIDTH + CELL_GAP) - CELL_GAP,
+    left: `calc(${l} * (var(--sw-cell) + var(--sw-gap)) - 5px)`,
+    width: `calc(${windowLength} * (var(--sw-cell) + var(--sw-gap)) - var(--sw-gap) + 10px)`,
   };
 
   return (
     <div className={styles.root}>
-      <div className={styles.row} aria-hidden="true">
-        {showCapsule && <div className={styles.capsule} style={capsuleStyle} />}
-        {chars.map((ch, idx) => {
-          const isIncoming = idx === r && !incl;
-          const isPast = idx < l && r >= 0;
-          const isL = r >= 0 && idx === l;
-          const isR = idx === r;
-          const state: CellState = isIncoming
-            ? "incoming"
-            : isPast
-              ? "left-behind"
-              : idx <= r
-                ? "in-window"
-                : "waiting";
-          return (
-            <div key={idx} className={styles.cellWrap}>
-              <div className={styles.cell} data-state={state}>
-                {ch}
+      <div className={styles.fit} aria-hidden="true">
+        <div className={styles.row} style={{ "--n": Math.max(1, chars.length) } as CSSProperties}>
+          {showCapsule && <div className={styles.capsule} style={capsuleStyle} />}
+          {chars.map((ch, idx) => {
+            const isIncoming = idx === r && !incl;
+            const isPast = idx < l && r >= 0;
+            const isL = r >= 0 && idx === l;
+            const isR = idx === r;
+            const state: CellState = isIncoming
+              ? "incoming"
+              : isPast
+                ? "left-behind"
+                : idx <= r
+                  ? "in-window"
+                  : "waiting";
+            return (
+              <div key={idx} className={styles.cellWrap}>
+                <div className={styles.cell} data-state={state}>
+                  {ch}
+                </div>
+                <div className={styles.tags}>
+                  {isL && <span className={styles.tagL}>L</span>}
+                  {isR && <span className={styles.tagR}>R</span>}
+                </div>
               </div>
-              <div className={styles.tags}>
-                {isL && <span className={styles.tagL}>L</span>}
-                {isR && <span className={styles.tagR}>R</span>}
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       <div className={styles.stats}>

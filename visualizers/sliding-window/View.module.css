@@ -5,23 +5,27 @@
   min-width: 0;
 }
 
+/* Cells shrink to fit the strip's own width, so any input stays whole on a phone. */
+.fit {
+  container-type: inline-size;
+  min-width: 0;
+}
+
 .row {
+  --sw-gap: clamp(4px, 1.6cqi, 8px);
+  --sw-cell: clamp(20px, calc((100cqi - (var(--n) - 1) * var(--sw-gap)) / var(--n)), 56px);
   position: relative;
   display: flex;
-  gap: 8px;
+  gap: var(--sw-gap);
   padding-top: 10px;
   padding-bottom: 4px;
-  min-height: 118px;
-  /* At narrow widths (e.g. the phone breakpoint) 10 fixed-width cells don't
-     fit — scroll the strip itself rather than letting it force the whole
-     player wider than the viewport. */
-  overflow-x: auto;
+  min-height: 122px;
 }
 
 .capsule {
   position: absolute;
-  top: 2px;
-  height: 80px;
+  top: 9px;
+  height: 78px;
   box-sizing: border-box;
   border: 2.5px solid var(--line);
   border-radius: 18px;
@@ -38,20 +42,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .cell {
-  width: 56px;
+  width: var(--sw-cell);
   height: 64px;
   box-sizing: border-box;
   margin-top: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 13px;
+  border-radius: min(13px, calc(var(--sw-cell) * 0.24));
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: clamp(16px, calc(var(--sw-cell) * 0.46), 26px);
   font-weight: 700;
   background: var(--card);
   color: var(--ink);
