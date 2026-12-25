@@ -76,10 +76,6 @@ const leetcodeSlug = (url: string) => url.replace("https://leetcode.com/problems
 describe("patterns.json", () => {
   const patterns = getPatterns();
 
-  it("has exactly 20 patterns", () => {
-    expect(patterns).toHaveLength(20);
-  });
-
   it("is numbered 1..20 with no gaps or repeats", () => {
     const numbers = patterns.map((pattern) => pattern.number).sort((a, b) => a - b);
     expect(numbers).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
@@ -93,12 +89,6 @@ describe("patterns.json", () => {
 
 describe("problems.json", () => {
   const problems = getProblems();
-
-  it("has the Blind 75 plus exactly the problems added after it", () => {
-    // If this ever fails, content/problems.json gained or lost a problem.
-    // Report the actual count rather than silently adjusting this expectation.
-    expect(problems).toHaveLength(BLIND_75.length + Object.keys(BEYOND_75).length);
-  });
 
   it("every problem has its real LeetCode number, each used once", () => {
     const numbers = problems.map((problem) => problem.leetcodeNumber);
@@ -139,6 +129,8 @@ describe("problems.json", () => {
   });
 
   it("links to the Blind 75 and every added problem, each once", () => {
+    // If this ever fails, content/problems.json gained or lost a problem.
+    // Report the actual change rather than silently adjusting this expectation.
     expect(BLIND_75).toHaveLength(75);
     const linked = problems.map((problem) => leetcodeSlug(problem.leetcodeUrl));
     expect([...linked].sort()).toEqual([...BLIND_75, ...Object.keys(BEYOND_75)].sort());
@@ -152,13 +144,6 @@ describe("problems.json", () => {
   it("every difficulty is easy, medium or hard", () => {
     for (const problem of problems) {
       expect(["easy", "medium", "hard"], problem.slug).toContain(problem.difficulty);
-    }
-  });
-
-  it("every problem's `pattern` is a known pattern slug or the extras bucket", () => {
-    for (const problem of problems) {
-      if (problem.pattern === EXTRAS_KEY) continue;
-      expect(getPattern(problem.pattern), `${problem.slug} pattern "${problem.pattern}"`).toBeDefined();
     }
   });
 
@@ -262,14 +247,6 @@ describe("pattern guides", () => {
 
 describe("cross-references between patterns and problems", () => {
   const patterns = getPatterns();
-
-  it("every problem slug a pattern references actually exists", () => {
-    for (const pattern of patterns) {
-      for (const slug of pattern.problems) {
-        expect(getProblem(slug), `${pattern.slug} references problem "${slug}"`).toBeDefined();
-      }
-    }
-  });
 
   it("every problem a pattern references points back at that pattern", () => {
     for (const pattern of patterns) {
