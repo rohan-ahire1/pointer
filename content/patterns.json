@@ -137,24 +137,24 @@
     ],
     "video": {
       "poster": "/video/sliding-window.jpg",
-      "durationSec": 60,
+      "durationSec": 55,
       "captions": "/video/sliding-window.vtt",
       "transcript": [
         {
           "t": 0,
-          "text": "Say you need the longest stretch of a string with no repeated letters. The obvious way checks every start and every end: 36 windows for 8 letters."
+          "text": "A freight train rolls past, and every wagon has one letter painted on it. What’s the longest run of wagons with no repeated letter?"
         },
         {
-          "t": 15,
-          "text": "Instead, keep a window. Move its right edge one letter at a time and remember what’s inside."
+          "t": 9,
+          "text": "The slow way is to check every start and every end. That’s 36 runs, for just 8 wagons."
         },
         {
-          "t": 32,
-          "text": "When a letter repeats, slide the left edge forward until the repeat is gone. The window never moves backwards."
+          "t": 16,
+          "text": "So look through one window instead. Slide the right edge forward, and one new wagon comes into view each time. A, B, C. That’s three in a row."
         },
         {
-          "t": 48,
-          "text": "Each letter enters once and leaves once. One pass, O(n). That’s the sliding window."
+          "t": 28,
+          "text": "Now a second A shows up. That’s a repeat, so slide the left edge forward until the first A is gone. Then keep going. When a letter repeats, move the left edge past it. The window never has to go back. Each wagon comes in once and leaves at most once, so one trip along the train is enough. The longest run is three. That’s the sliding window."
         }
       ]
     },
