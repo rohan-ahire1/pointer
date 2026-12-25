@@ -3,7 +3,7 @@ import { expectWellFormed, mustParse, seeded } from "../kit/test-helpers";
 import { code } from "./code";
 import { meta } from "./meta";
 import { parseInput } from "./parseInput";
-import { MAX_STEPS, trace } from "./trace";
+import { trace } from "./trace";
 
 function bruteForce(board: string[][], word: string): boolean {
   const used = board.map((row) => row.map(() => false));
@@ -50,7 +50,6 @@ describe("word-search", () => {
   it("won’t accept a board too slow to step through", () => {
     const parsed = parseInput("AAAAA AAAAA AAAAA AAAAA | AAAAAB");
     expect(parsed).toHaveProperty("error");
-    expect(MAX_STEPS).toBeGreaterThan(0);
   });
 
   it("rejects bad input", () => {

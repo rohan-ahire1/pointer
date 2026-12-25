@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getProblems } from "@/content";
 import { addDays, localDay } from "@/lib/progress/review";
-import { resetProgress, toggleSolved, reviewProblem } from "@/lib/progress/store";
+import { resetProgress, toggleSolved } from "@/lib/progress/store";
 import { ReviewQueue } from "./ReviewQueue";
 
 const [first, second] = getProblems();
@@ -47,8 +47,14 @@ describe("ReviewQueue", () => {
 
   it("keeps a forgotten problem coming back tomorrow", () => {
     toggleSolved(first.slug);
-    reviewProblem(first.slug, false);
+    const stored = JSON.parse(window.localStorage.getItem("pointer:v1") ?? "{}");
+    stored.reviews[first.slug] = { box: 3, due: localDay() };
+    window.dispatchEvent(new StorageEvent("storage", { key: "pointer:v1", newValue: JSON.stringify(stored) }));
+
     render(<ReviewQueue />);
+    fireEvent.click(screen.getByRole("button", { name: /not yet, ask me tomorrow/i }));
     expect(screen.getByRole("status")).toHaveTextContent("Nothing due today.");
+    const saved = JSON.parse(window.localStorage.getItem("pointer:v1") ?? "{}");
+    expect(saved.reviews[first.slug]).toEqual({ box: 0, due: addDays(localDay(), 1) });
   });
 });

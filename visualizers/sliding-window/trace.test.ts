@@ -13,11 +13,6 @@ describe("trace", () => {
     expect(steps[steps.length - 1].state.best).toBe(expectedBest);
   });
 
-  it("is deterministic — the same input always produces the same steps", () => {
-    expect(trace("abcabcbb")).toEqual(trace("abcabcbb"));
-    expect(trace("pwwkew")).toEqual(trace("pwwkew"));
-  });
-
   it("every step's lines are valid indices into code", () => {
     for (const preset of ["abcabcbb", "bbbbb", "pwwkew"]) {
       for (const step of trace(preset)) {

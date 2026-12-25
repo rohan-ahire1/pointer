@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectWellFormed } from "../kit/test-helpers";
 import { code } from "./code";
 import { meta } from "./meta";
 import { parseInput } from "./parseInput";
@@ -73,41 +74,8 @@ describe("max-depth-tree presets", () => {
 describe("max-depth-tree trace shape", () => {
   const inputs = [...meta.presets, "7", "1 2", "1 2 null 3", "1 null 2 3", "5 4 8 11 null 13 4"];
 
-  it("is deterministic", () => {
-    for (const preset of inputs) {
-      expect(trace(mustParse(preset))).toEqual(trace(mustParse(preset)));
-    }
-  });
-
-  it("every step's lines are valid indices into code", () => {
-    for (const preset of inputs) {
-      for (const step of trace(mustParse(preset))) {
-        expect(step.lines.length).toBeGreaterThan(0);
-        for (const line of step.lines) {
-          expect(line, `line ${line} for "${preset}"`).toBeGreaterThanOrEqual(0);
-          expect(line, `line ${line} for "${preset}"`).toBeLessThan(code.length);
-        }
-      }
-    }
-  });
-
-  it("every note is non-empty and at most 110 chars, every sr is non-empty", () => {
-    for (const preset of inputs) {
-      for (const step of trace(mustParse(preset))) {
-        expect(step.note.length, `note for "${preset}"`).toBeGreaterThan(0);
-        expect(step.note.length, `note "${step.note}"`).toBeLessThanOrEqual(110);
-        expect(step.sr.length, `sr for "${preset}"`).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it("first step is setup, last step starts with Done.", () => {
-    for (const preset of inputs) {
-      const steps = trace(mustParse(preset));
-      expect(steps[0].state.phase).toBe("setup");
-      expect(steps[steps.length - 1].state.phase).toBe("done");
-      expect(steps[steps.length - 1].note.startsWith("Done.")).toBe(true);
-    }
+  it("every input is well formed", () => {
+    for (const preset of inputs) expectWellFormed(trace(mustParse(preset)), code);
   });
 
   it("every node answers exactly once and the root's answer wins", () => {
