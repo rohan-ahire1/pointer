@@ -42,17 +42,18 @@ describe("searchItems", () => {
   });
 
   it("ranks an exact title match above a partial one", () => {
-    const sections = searchItems(items, "trees");
-    const patternSection = sections.find((s) => s.title === "PATTERNS");
-    expect(patternSection?.items[0]?.title).toBe("Trees");
+    // Word Search II comes first in the content, so only the ranking puts Word Search on top.
+    const sections = searchItems(items, "word search");
+    const problemSection = sections.find((s) => s.title === "PROBLEMS");
+    expect(problemSection?.items[0]?.title).toBe("Word Search");
   });
 
   it("ranks a title match above a subtitle-only match", () => {
-    // "two sum" is a problem title; "two pointers" only matches by title too,
-    // but this checks a title hit outranks anything that only matched sub.
-    const sections = searchItems(items, "two sum");
+    // The Sliding Window lesson's own problems come first in the content, but
+    // they only match on their subtitle.
+    const sections = searchItems(items, "sliding window");
     const problemSection = sections.find((s) => s.title === "PROBLEMS");
-    expect(problemSection?.items[0]?.title).toBe("Two Sum");
+    expect(problemSection?.items[0]?.title).toBe("Sliding Window Maximum");
   });
 
   it("orders sections as PATTERNS, PROBLEMS, PAGES and omits empty ones", () => {
